@@ -57,8 +57,18 @@ function renderRatings() {
       try {
         if (dish.querySelector('.rating-stars')) return;
 
-        const part1 = dish.querySelector('.font-sans.text-sm.font-strong.leading-sm')?.textContent?.trim() || '';
-        const part2 = dish.querySelector('.font-sans.text-xs.leading-xs.mt-1')?.textContent?.trim() || '';
+        // Try grid card selectors first
+        let part1 = dish.querySelector('.font-sans.text-sm.font-strong.leading-sm')?.textContent?.trim() || '';
+        let part2 = dish.querySelector('.font-sans.text-xs.leading-xs.mt-1')?.textContent?.trim() || '';
+        let insertAfter = dish.querySelector('.font-sans.text-xs.leading-xs.mt-1');
+
+        // If not found, try detail page selectors
+        if (!part1 && !part2) {
+          part1 = dish.querySelector('.font-serif.text-2xl.font-strong.leading-3xl')?.textContent?.trim() || '';
+          part2 = dish.querySelector('.font-sans.text-base.leading-base.mt-1')?.textContent?.trim() || '';
+          insertAfter = dish.querySelector('.font-sans.text-base.leading-base.mt-1');
+        }
+
         const name = (part1 + ' ' + part2).trim();
         if (!name) return;
 
@@ -89,9 +99,8 @@ function renderRatings() {
           starsContainer.appendChild(star);
         }
 
-        const secondPart = dish.querySelector('.font-sans.text-xs.leading-xs.mt-1');
-        if (secondPart) {
-          secondPart.parentNode.insertBefore(starsContainer, secondPart.nextSibling);
+        if (insertAfter) {
+          insertAfter.parentNode.insertBefore(starsContainer, insertAfter.nextSibling);
         } else {
           dish.appendChild(starsContainer);
         }
@@ -101,6 +110,15 @@ function renderRatings() {
     }
 
     dishElements.forEach((dish) => attachRatingToDish(dish));
+
+    // Also check for detail page (different structure)
+    const detailTitle = document.querySelector('.font-serif.text-2xl.font-strong.leading-3xl');
+    if (detailTitle) {
+      const detailContainer = detailTitle.parentElement;
+      if (detailContainer && !detailContainer.querySelector('.rating-stars')) {
+        attachRatingToDish(detailContainer);
+      }
+    }
   });
 }
 
@@ -117,15 +135,17 @@ function updateRating(dishName, rating) {
 const msObserver = new MutationObserver((mutations) => {
   const gridSelector = '.grid.grid-cols-1.gap-4.md\\:grid-cols-3';
   const recipeSelector = '.rounded-container';
+  const detailTitleSelector = '.font-serif.text-2xl.font-strong.leading-3xl';
   let shouldRender = false;
 
   mutations.forEach((m) => {
     m.addedNodes.forEach((node) => {
       if (!(node instanceof Element)) return;
-      // Check if grid or recipe cards were added
-      if (node.matches?.(gridSelector) || node.matches?.(recipeSelector) ||
+      // Check if grid, recipe cards, or detail page title were added
+      if (node.matches?.(gridSelector) || node.matches?.(recipeSelector) || node.matches?.(detailTitleSelector) ||
         node.querySelectorAll?.(gridSelector).length ||
-        node.querySelectorAll?.(recipeSelector).length) {
+        node.querySelectorAll?.(recipeSelector).length ||
+        node.querySelectorAll?.(detailTitleSelector).length) {
         shouldRender = true;
       }
     });
