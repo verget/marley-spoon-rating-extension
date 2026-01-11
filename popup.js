@@ -38,6 +38,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const mergedRatings = { ...existingRatings, ...importedRatings };
 
           chrome.storage.local.set({ ratings: mergedRatings }, () => {
+            // Also sync to cloud
+            chrome.storage.sync.set({ ratings: mergedRatings }, () => {
+              if (chrome.runtime.lastError) {
+                console.warn('Sync storage quota may be exceeded');
+              }
+            });
             loadAndDisplayRatings();
             alert(`Imported ${Object.keys(importedRatings).length} ratings`);
           });
@@ -51,25 +57,30 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadAndDisplayRatings() {
-  chrome.storage.local.get(['ratings'], (result) => {
-    const ratings = result.ratings || {};
-    const list = document.getElementById('ratings-list');
-    list.innerHTML = '';
+  // Load from both sync and local, merge them
+  chrome.storage.sync.get(['ratings'], (syncResult) => {
+    chrome.storage.local.get(['ratings'], (localResult) => {
+      const syncRatings = syncResult.ratings || {};
+      const localRatings = localResult.ratings || {};
+      const ratings = { ...syncRatings, ...localRatings };
+      const list = document.getElementById('ratings-list');
+      list.innerHTML = '';
 
-    const entries = Object.entries(ratings).sort((a, b) => a[0].localeCompare(b[0]));
+      const entries = Object.entries(ratings).sort((a, b) => a[0].localeCompare(b[0]));
 
-    for (const [dish, rating] of entries) {
-      const li = document.createElement('li');
-      li.textContent = `${dish}: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
-      list.appendChild(li);
-    }
+      for (const [dish, rating] of entries) {
+        const li = document.createElement('li');
+        li.textContent = `${dish}: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
+        list.appendChild(li);
+      }
 
-    if (entries.length === 0) {
-      const li = document.createElement('li');
-      li.textContent = 'No ratings yet';
-      li.style.textAlign = 'center';
-      li.style.color = '#999';
-      list.appendChild(li);
-    }
+      if (entries.length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'No ratings yet';
+        li.style.textAlign = 'center';
+        li.style.color = '#999';
+        list.appendChild(li);
+      }
+    });
   });
 }
