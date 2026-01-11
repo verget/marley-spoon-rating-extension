@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Marley Spoon Ratings Collector",
+  "version": "1.0",
+  "description": "Collects and stores ratings for dishes in Marley Spoon service",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.marleyspoon.nl/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Marley Spoon Ratings"
+  }
+}
