@@ -128,9 +128,38 @@ function updateRating(dishName, rating) {
     ratings[dishName] = rating;
     chrome.storage.local.set({ ratings: ratings }, () => {
       console.log('Rating updated:', dishName, rating);
+      // Update all visible stars with this dish name
+      updateVisibleStars(dishName, rating);
     });
   });
 }
+
+function updateVisibleStars(dishName, rating) {
+  const allStarContainers = document.querySelectorAll('.rating-stars');
+  allStarContainers.forEach(container => {
+    if (container.getAttribute('data-dish') === dishName) {
+      const stars = container.querySelectorAll('span');
+      stars.forEach((star, idx) => {
+        if (idx < rating) {
+          star.classList.add('filled');
+        } else {
+          star.classList.remove('filled');
+        }
+      });
+    }
+  });
+}
+
+// Listen for storage changes from other frames/tabs
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'local' && changes.ratings) {
+    const newRatings = changes.ratings.newValue || {};
+    // Update all visible stars
+    Object.keys(newRatings).forEach(dishName => {
+      updateVisibleStars(dishName, newRatings[dishName]);
+    });
+  }
+});
 
 const msObserver = new MutationObserver((mutations) => {
   const gridSelector = '.grid.grid-cols-1.gap-4.md\\:grid-cols-3';
