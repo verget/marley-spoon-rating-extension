@@ -1,6 +1,6 @@
 # Marley Spoon Ratings Collector
 
-A Chrome extension that allows users to rate dishes on the Marley Spoon website and stores the ratings with cloud synchronization.
+A Chrome extension that allows users to rate dishes on the Marley Spoon [website](https://marleyspoon.nl/) and stores the ratings with cloud synchronization.
 
 ## Features
 
