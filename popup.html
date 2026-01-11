@@ -2,26 +2,75 @@
 <html>
 
 <head>
+  <meta charset="UTF-8">
   <title>Marley Spoon Ratings</title>
   <style>
     body {
       width: 300px;
       padding: 10px;
+      font-family: Arial, sans-serif;
     }
 
     ul {
       list-style: none;
       padding: 0;
+      max-height: 300px;
+      overflow-y: auto;
     }
 
     li {
       margin: 5px 0;
+      padding: 5px;
+      background: #f5f5f5;
+      border-radius: 3px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 8px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    button:active {
+      background: #3d8b40;
+    }
+
+    #importBtn {
+      background: #2196F3;
+    }
+
+    #importBtn:hover {
+      background: #0b7dda;
+    }
+
+    input[type="file"] {
+      display: none;
     }
   </style>
 </head>
 
 <body>
   <h3>Saved Ratings</h3>
+  <div class="buttons">
+    <button id="exportBtn">Export JSON</button>
+    <button id="importBtn">Import JSON</button>
+    <input type="file" id="fileInput" accept=".json">
+  </div>
   <ul id="ratings-list"></ul>
   <script src="popup.js"></script>
 </body>
