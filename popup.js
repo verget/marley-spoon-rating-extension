@@ -70,7 +70,18 @@ function loadAndDisplayRatings() {
 
       for (const [dish, rating] of entries) {
         const li = document.createElement('li');
-        li.textContent = `${dish}: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
+
+        const dishName = document.createElement('span');
+        dishName.className = 'dish-name';
+        dishName.textContent = `${dish}: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = '✕';
+        deleteBtn.addEventListener('click', () => deleteRating(dish));
+
+        li.appendChild(dishName);
+        li.appendChild(deleteBtn);
         list.appendChild(li);
       }
 
@@ -81,6 +92,25 @@ function loadAndDisplayRatings() {
         li.style.color = '#999';
         list.appendChild(li);
       }
+    });
+  });
+}
+
+function deleteRating(dishName) {
+  if (!confirm(`Delete rating for "${dishName}"?`)) return;
+
+  chrome.storage.local.get(['ratings'], (result) => {
+    const ratings = result.ratings || {};
+    delete ratings[dishName];
+
+    chrome.storage.local.set({ ratings: ratings }, () => {
+      // Also update sync storage
+      chrome.storage.sync.set({ ratings: ratings }, () => {
+        if (chrome.runtime.lastError) {
+          console.warn('Sync storage error:', chrome.runtime.lastError);
+        }
+      });
+      loadAndDisplayRatings();
     });
   });
 }
