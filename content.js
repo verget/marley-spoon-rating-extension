@@ -116,10 +116,11 @@ function renderRatings() {
       dishElements.forEach((dish) => attachRatingToDish(dish));
 
       // Also check for detail page (different structure)
-      const detailTitle = document.querySelector('.font-serif.text-2xl.font-strong.leading-3xl');
-      if (detailTitle) {
-        const detailContainer = detailTitle.parentElement;
-        if (detailContainer && !detailContainer.querySelector('.rating-stars')) {
+      // Must be inside .mb-8.bg-neutral-white container to avoid false positives
+      const detailContainer = document.querySelector('.mb-8.bg-neutral-white');
+      if (detailContainer) {
+        const detailTitle = detailContainer.querySelector('.font-serif.text-2xl.font-strong.leading-3xl');
+        if (detailTitle && !detailContainer.querySelector('.rating-stars')) {
           attachRatingToDish(detailContainer);
         }
       }
